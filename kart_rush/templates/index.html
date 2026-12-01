@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kart Rush 3D</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #050814; color: #fff; overflow: hidden; }
+        #game3dCanvas, #gameCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+        body.three-ready #gameCanvas { display: none; }
+        body:not(.three-ready) #game3dCanvas { display: none; }
+
+        .overlay {
+            position: fixed; inset: 0; background: rgba(5, 8, 22, 0.92);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 20; overflow-y: auto; padding: 16px;
+        }
+        .hidden { display: none !important; }
+        .hidden-hud { display: none !important; }
+        .visible-hud { display: block !important; }
+
+        .lobby-box {
+            width: 100%; max-width: 960px; background: #0d152e;
+            border: 1px solid rgba(0, 204, 255, 0.35); border-radius: 16px;
+            padding: 20px; box-shadow: 0 0 35px rgba(0, 204, 255, 0.15);
+            max-height: 94vh; overflow-y: auto;
+        }
+        h1 { text-align: center; color: #00ccff; margin-bottom: 6px; letter-spacing: 2px; }
+        .subtitle { text-align: center; color: #9fb4d8; font-size: 13px; margin-bottom: 14px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+        .card {
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; padding: 12px;
+        }
+        .card h3 { font-size: 14px; margin-bottom: 8px; }
+        label { display: block; font-size: 12px; color: #b6c6e3; margin: 6px 0 3px; }
+        input[type="text"], input[type="number"], select {
+            width: 100%; padding: 7px 9px; border-radius: 6px;
+            border: 1px solid #2b3a63; background: #080e20; color: #fff; font-size: 13px;
+        }
+        .color-row { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+        .color-row input[type="color"] { width: 38px; height: 28px; border: none; background: transparent; cursor: pointer; }
+
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        button {
+            padding: 9px 14px; border-radius: 8px; border: none; cursor: pointer;
+            font-weight: bold; font-size: 13px; transition: 0.15s;
+        }
+        .btn-primary { background: linear-gradient(90deg, #00ccff, #0088ff); color: #001020; flex: 1; font-size: 15px; }
+        .btn-primary:hover { filter: brightness(1.1); }
+        .btn-sec { background: #1a274c; color: #d8e6ff; border: 1px solid #2e437a; }
+        .btn-sec:hover { background: #233463; }
+
+        #lobbyError {
+            display: none; background: rgba(255, 50, 80, 0.18); border: 1px solid #ff3355;
+            color: #ff99aa; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 13px;
+        }
+
+        .ranking-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+        .ranking-table th, .ranking-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .ranking-table th { color: #00ccff; }
+
+        /* HUD */
+        #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+        .hud-top, .hud-bottom {
+            position: absolute; left: 14px; right: 14px;
+            display: flex; justify-content: space-between; align-items: flex-start;
+        }
+        .hud-top { top: 12px; }
+        .hud-bottom { top: calc(50vh + 12px); }
+        .hud-pill {
+            background: rgba(6, 12, 28, 0.82); border: 1px solid rgba(255,255,255,0.18);
+            padding: 8px 14px; border-radius: 10px; font-size: 14px; display: flex; gap: 14px; align-items: center;
+        }
+        .mini-wrap { display: flex; flex-direction: column; align-items: center; background: rgba(6,12,28,0.85); padding: 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); }
+        .mini-label { font-size: 10px; color: #cde; margin-top: 2px; }
+        .split-line { position: fixed; left: 0; right: 0; top: 50vh; height: 3px; background: #00ccff; z-index: 9; pointer-events: none; }
+
+        #countdown {
+            position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+            z-index: 15; pointer-events: none; background: rgba(0,0,0,0.35);
+        }
+        #countNum { font-size: 96px; font-weight: 900; color: #ffee00; text-shadow: 0 0 30px #ff8800; }
+
+        .gameover-box {
+            background: #0d152e; border: 2px solid #00ccff; border-radius: 16px;
+            padding: 28px; text-align: center; max-width: 440px; width: 100%;
+        }
+        .gameover-box h2 { color: #ffee00; font-size: 28px; margin-bottom: 10px; }
+        .gameover-box p { margin: 6px 0; color: #d8e6ff; }
+    </style>
+</head>
+<body>
+    <canvas id="game3dCanvas"></canvas>
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- LOBBY -->
+    <div id="lobbyScreen" class="overlay">
+        <div class="lobby-box">
+            <h1>🏎️ KART RUSH 3D</h1>
+            <p class="subtitle">Nenhuma conta entra logada automaticamente — vincule ou crie contas abaixo para valer no ranking!</p>
+
+            <div id="lobbyError"></div>
+
+            <div class="grid-2">
+                <div class="card" style="border-color: rgba(0,204,255,0.4);">
+                    <h3 style="color:#00ccff;">🔵 Jogador 1 (WASD + E item + F/Q marcha)</h3>
+                    <label>Apelido (se jogar sem conta):</label>
+                    <input type="text" id="nameP1" placeholder="Jogador 1" maxlength="16">
+                    <label>Contas cadastradas:</label>
+                    <select id="selP1"><option value="">— jogar sem conta (convidado) —</option></select>
+                    <label>Carro:</label>
+                    <select id="carP1"></select>
+                    <div class="color-row">
+                        <span>Kart:</span><input type="color" id="colorP1" value="#00ccff">
+                        <span>Roda:</span><input type="color" id="wheelColorP1" value="#202434">
+                        <span>Nitro:</span><input type="color" id="nitroColorP1" value="#00ccff">
+                    </div>
+                </div>
+
+                <div class="card" style="border-color: rgba(255,0,170,0.4);">
+                    <h3 style="color:#ff00aa;">🟣 Jogador 2 (Setas + Shift item + M/N marcha)</h3>
+                    <label>Apelido (se jogar sem conta):</label>
+                    <input type="text" id="nameP2" placeholder="Jogador 2" maxlength="16">
+                    <label>Contas cadastradas:</label>
+                    <select id="selP2"><option value="">— jogar sem conta (convidado) —</option></select>
+                    <label>Carro:</label>
+                    <select id="carP2"></select>
+                    <div class="color-row">
+                        <span>Kart:</span><input type="color" id="colorP2" value="#ff00aa">
+                        <span>Roda:</span><input type="color" id="wheelColorP2" value="#202434">
+                        <span>Nitro:</span><input type="color" id="nitroColorP2" value="#ff00aa">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <label>Pista:</label>
+                    <select id="cfgMap">
+                        <option value="circuit">Circuito Clássico</option>
+                        <option value="desert">Deserto Seco</option>
+                        <option value="snow">Pista de Gelo</option>
+                        <option value="night">Cidade Noturna</option>
+                        <option value="volcano">Vulcão</option>
+                        <option value="alpine">Alpes</option>
+                        <option value="canyon">Cânion</option>
+                        <option value="storm">Tempestade</option>
+                    </select>
+                </div>
+                <div class="card">
+                    <label>Voltas / Cilindrada:</label>
+                    <div style="display:flex; gap:6px;">
+                        <input type="number" id="cfgLaps" value="3" min="1" max="15">
+                        <select id="cfgSpeed">
+                            <option value="50">50cc</option>
+                            <option value="100" selected>100cc</option>
+                            <option value="150">150cc</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card">
+                    <label>Itens / Marchas / Colisão / Modo:</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+                        <select id="cfgItems"><option value="on" selected>Itens ON</option><option value="off">Itens OFF</option></select>
+                        <select id="cfgGears"><option value="on" selected>Marcha Manual</option><option value="off">Automática</option></select>
+                        <select id="cfgCollision"><option value="on" selected>Colisão ON</option><option value="off">Colisão OFF</option></select>
+                        <select id="cfgTest"><option value="off" selected>Valendo Ranking</option><option value="on">Modo Teste</option></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button type="button" class="btn-sec" id="btnPreset3">3 Voltas</button>
+                <button type="button" class="btn-sec" id="btnPreset5">5 Voltas</button>
+                <button type="button" class="btn-sec" id="btnPresetTest">Teste Rápido</button>
+                <button type="button" class="btn-primary" id="btnStartRoom">🏁 INICIAR CORRIDA</button>
+            </div>
+
+            <div class="card" style="margin-top:12px;">
+                <h3 style="color:#ffee00;">🏆 Ranking (Apenas jogadores que usaram conta na partida)</h3>
+                <table class="ranking-table">
+                    <thead>
+                        <tr><th>#</th><th>Jogador</th><th>Vitórias</th><th>Corridas</th><th>Melhor Tempo</th></tr>
+                    </thead>
+                    <tbody id="rankingBody">
+                        <tr><td colspan="5" style="color:#889;">Carregando ranking...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden-hud">
+        <div class="split-line"></div>
+        <div class="hud-top">
+            <div class="hud-pill">
+                <strong id="labelP1" style="color:#00ccff;">P1</strong>
+                <span>Volta <b id="lapP1">1</b>/<b id="totalLaps">3</b></span>
+                <span>Marcha: <b id="gearP1">1ª</b></span>
+                <span>Item: <b id="itemP1">—</b></span>
+            </div>
+            <div class="hud-pill">
+                <span id="hudMode">100CC</span>
+                <span id="hudStatus">Circuito</span>
+            </div>
+            <div class="mini-wrap">
+                <canvas id="miniMapP1" width="110" height="110"></canvas>
+                <div class="mini-label" id="miniLapP1">P1 · VOLTA 1/3</div>
+            </div>
+        </div>
+
+        <div class="hud-bottom">
+            <div class="hud-pill">
+                <strong id="labelP2" style="color:#ff00aa;">P2</strong>
+                <span>Volta <b id="lapP2">1</b>/<b id="totalLaps2">3</b></span>
+                <span>Marcha: <b id="gearP2">1ª</b></span>
+                <span>Item: <b id="itemP2">—</b></span>
+            </div>
+            <div class="mini-wrap">
+                <canvas id="miniMapP2" width="110" height="110"></canvas>
+                <div class="mini-label" id="miniLapP2">P2 · VOLTA 1/3</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTAGEM -->
+    <div id="countdown" class="hidden">
+        <div id="countNum">3</div>
+    </div>
+
+    <!-- FIM DE JOGO -->
+    <div id="gameOver" class="overlay hidden">
+        <div class="gameover-box">
+            <h2 id="gameOverTitle">🏁 Chegada!</h2>
+            <p id="gameOverMsg"></p>
+            <p>Vencedor: <strong id="finalWinner"></strong></p>
+            <p>Tempo: <strong id="finalTime"></strong></p>
+            <p id="saveStatus" style="margin-top:10px; font-size:13px; color:#00ccff;"></p>
+            <button type="button" class="btn-primary" id="btnRestart" style="margin-top:16px; width:100%;">Voltar ao Lobby</button>
+        </div>
+    </div>
+
+    <script>
+        const USERNAME = "";
+        function refreshRanking() {
+            fetch('/api/ranking').then(r => r.json()).then(data => {
+                const tbody = document.getElementById('rankingBody');
+                if (!tbody) return;
+                const list = data.ranking || [];
+                if (!list.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="color:#889;">Nenhuma vitória ranqueada ainda.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map((row, idx) => {
+                    let tStr = '—';
+                    if (row.best_time_ms) {
+                        const s = Math.floor(row.best_time_ms / 1000);
+                        tStr = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+                    }
+                    return `<tr><td>${idx + 1}º</td><td><b>${row.username}</b></td><td>${row.wins}</td><td>${row.races}</td><td>${tStr}</td></tr>`;
+                }).join('');
+            }).catch(() => {});
+        }
+        refreshRanking();
+        document.getElementById('btnRestart').addEventListener('click', () => setTimeout(refreshRanking, 400));
+    </script>
+    <script src="/static/js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Login — Kart Rush</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth">
+    <div class="stars"></div>
+    <div class="auth-box">
+        <h1 class="logo-sm">KART <span>RUSH</span></h1>
+        <h2>Entrar</h2>
+        {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required autofocus minlength="3" maxlength="20">
+            </div>
+            <div class="form-group">
+                <label for="password">Senha</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary full">Entrar</button>
+        </form>
+        <p class="auth-link">Não tem conta? <a href="{{ url_for('register') }}">Criar agora</a></p>
+        <a href="{{ url_for('index') }}" class="back-link">← Voltar</a>
+    </div>
+</body>
+</html>

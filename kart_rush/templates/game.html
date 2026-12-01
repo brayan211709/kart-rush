@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Kart Rush — Corrida</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="stars"></div>
+
+    <div id="lobbyScreen" class="overlay">
+        <div class="overlay-box" style="max-width:820px;max-height:92vh;overflow-y:auto">
+            <h1 class="logo">KART <span>RUSH</span></h1>
+            <p class="tagline">Sala, mapa, carros e regras — monte a corrida</p>
+            <p class="hint" style="margin-bottom:0.5rem">💰 Moedas: <b id="coinsVal">—</b></p>
+
+            <div class="lobby-grid">
+                <div class="lobby-slot p1-slot">
+                    <h3>🔵 Jogador 1</h3>
+                    <label>Conta / nome</label>
+                    <select id="selP1" class="lobby-select"><option value="">— conta —</option></select>
+                    <input type="text" id="nameP1" class="lobby-input" maxlength="16" placeholder="Nome P1" value="{{ username if not is_guest else '' }}" style="margin-top:0.4rem">
+                    <label style="margin-top:0.5rem">Carro</label>
+                    <select id="carP1" class="lobby-select"></select>
+                    <label style="margin-top:0.5rem">Cor do kart</label>
+                    <input type="color" id="colorP1" value="#00ccff" class="lobby-input" style="height:42px;padding:0.2rem">
+                    <label style="margin-top:0.45rem">Cor das rodas</label>
+                    <input type="color" id="wheelColorP1" value="#202434" class="lobby-input" style="height:38px;padding:0.2rem">
+                    <label style="margin-top:0.45rem">Cor do nitro</label>
+                    <input type="color" id="nitroColorP1" value="#00ccff" class="lobby-input" style="height:38px;padding:0.2rem">
+                    <p class="lobby-keys">W/S A/D · Espaço drift · Q/F marcha · E item</p>
+                </div>
+                <div class="lobby-slot p2-slot">
+                    <h3>🟣 Jogador 2</h3>
+                    <label>Conta / nome</label>
+                    <select id="selP2" class="lobby-select"><option value="">— conta —</option></select>
+                    <input type="text" id="nameP2" class="lobby-input" maxlength="16" placeholder="Nome P2" style="margin-top:0.4rem">
+                    <label style="margin-top:0.5rem">Carro</label>
+                    <select id="carP2" class="lobby-select"></select>
+                    <label style="margin-top:0.5rem">Cor do kart</label>
+                    <input type="color" id="colorP2" value="#ff00aa" class="lobby-input" style="height:42px;padding:0.2rem">
+                    <label style="margin-top:0.45rem">Cor das rodas</label>
+                    <input type="color" id="wheelColorP2" value="#202434" class="lobby-input" style="height:38px;padding:0.2rem">
+                    <label style="margin-top:0.45rem">Cor do nitro</label>
+                    <input type="color" id="nitroColorP2" value="#ff00aa" class="lobby-input" style="height:38px;padding:0.2rem">
+                    <p class="lobby-keys">Setas · Ctrl drift · N/M marcha · Shift item</p>
+                </div>
+            </div>
+
+            <div class="room-settings">
+                <h3 class="room-title">⚙️ Sala personalizada</h3>
+                <div class="room-grid">
+                    <div class="room-field">
+                        <label for="cfgMap">Mapa</label>
+                        <select id="cfgMap" class="lobby-select">
+                            <option value="circuit">Circuito Clássico</option>
+                            <option value="desert">Deserto Seco</option>
+                            <option value="snow">Pista de Gelo</option>
+                            <option value="night">Cidade Noturna</option>
+                            <option value="volcano">Vulcão</option>
+                            <option value="alpine">Alpes (difícil)</option>
+                            <option value="canyon">Cânion (difícil)</option>
+                            <option value="storm">Tempestade (extremo)</option>
+                        </select>
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgVehicle">Veículo</label>
+                        <select id="cfgVehicle" class="lobby-select">
+                            <option value="car" selected>Carros</option>
+                            <option value="moto">Motos (saltos / relevo)</option>
+                        </select>
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgLaps">Voltas (1–15)</label>
+                        <input type="number" id="cfgLaps" class="lobby-input" min="1" max="15" value="3">
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgSpeed">Classe</label>
+                        <select id="cfgSpeed" class="lobby-select">
+                            <option value="50">50cc</option>
+                            <option value="100" selected>100cc</option>
+                            <option value="150">150cc</option>
+                        </select>
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgItems">Itens</label>
+                        <select id="cfgItems" class="lobby-select">
+                            <option value="on" selected>Ligados</option>
+                            <option value="off">Desligados</option>
+                        </select>
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgGears">Marchas</label>
+                        <select id="cfgGears" class="lobby-select">
+                            <option value="on" selected>Manuais</option>
+                            <option value="auto">Automáticas</option>
+                        </select>
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgCollision">Colisão</label>
+                        <select id="cfgCollision" class="lobby-select">
+                            <option value="on" selected>Ligada</option>
+                            <option value="off">Desligada</option>
+                        </select>
+                    </div>
+                    <div class="room-field">
+                        <label for="cfgTest">Modo teste</label>
+                        <select id="cfgTest" class="lobby-select">
+                            <option value="off" selected>Não</option>
+                            <option value="on">Sim — tudo liberado, sem gastar moedas</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="hint" style="margin-top:0.75rem;font-size:0.82rem">
+                    No <b>modo teste</b> todos os carros e cores ficam livres e a corrida não altera ranking/moedas.<br>
+                    <b>Controle com números (1–4 no lugar de □ × ○ △):</b><br>
+                    <b>R2</b> = acelerar · <b>L2</b> = frear · <b>1</b> = item · <b>4</b> = marcha ↑ · analógico = direção · L1/R1 = drift · (2/3 = acelerar/frear alternativos).
+                </p>
+            </div>
+
+            <div class="room-settings" style="margin-top:0.8rem">
+                <h3 class="room-title">🏎️ Garagem — desbloquear carros</h3>
+                <div id="garageList" class="garage-list"></div>
+            </div>
+
+            <p id="lobbyError" class="alert error" style="display:none;margin-top:1rem"></p>
+
+            <div class="mode-buttons" style="margin-top:1.2rem">
+                <button id="btnStartRoom" class="btn btn-primary">🏁 Entrar na pista</button>
+            </div>
+            <div class="mode-buttons" style="margin-top:0.6rem">
+                <button id="btnPreset3" class="btn btn-secondary" type="button">3 voltas</button>
+                <button id="btnPreset5" class="btn btn-secondary" type="button">5 voltas</button>
+                <button id="btnPresetTest" class="btn btn-secondary" type="button">Preset teste</button>
+            </div>
+            <p class="hint" style="margin-top:1rem">
+                <a href="{{ url_for('register') }}" class="link">Criar conta</a> ·
+                <a href="{{ url_for('ranking') }}" class="link">Ranking</a> ·
+                <a href="{{ url_for('logout') }}" class="link">Sair</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="hud" class="hidden-hud">
+        <div class="hud-player p1">
+            <span class="dot"></span>
+            <strong id="labelP1">P1</strong>
+            <span>Volta <b id="lapP1">1</b>/<b id="totalLaps">3</b></span>
+            <span>Marcha <b id="gearP1">1</b></span>
+            <span>Item <b id="itemP1">—</b></span>
+        </div>
+        <div class="hud-center">
+            <span id="hudMode">CORRIDA</span>
+            <span id="hudStatus"></span>
+        </div>
+        <div class="hud-player p2">
+            <span class="dot"></span>
+            <strong id="labelP2">P2</strong>
+            <span>Volta <b id="lapP2">1</b>/<b id="totalLaps2">3</b></span>
+            <span>Marcha <b id="gearP2">1</b></span>
+            <span>Item <b id="itemP2">—</b></span>
+        </div>
+    </div>
+
+    <canvas id="game3dCanvas" aria-label="Pista 3D"></canvas>
+    <canvas id="gameCanvas" aria-label="Pista de corrida"></canvas>
+
+    <div class="minimap-panel minimap-p1" id="minimapPanelP1">
+        <div class="minimap-heading"><span>MAPA DA PISTA</span><b id="miniLapP1">P1 · VOLTA 1</b></div>
+        <canvas id="miniMapP1" width="180" height="118"></canvas>
+        <div class="minimap-legend"><span class="legend-p1">● Você</span><span class="legend-p2">● Rival</span></div>
+    </div>
+    <div class="minimap-panel minimap-p2" id="minimapPanelP2">
+        <div class="minimap-heading"><span>MAPA DA PISTA</span><b id="miniLapP2">P2 · VOLTA 1</b></div>
+        <canvas id="miniMapP2" width="180" height="118"></canvas>
+        <div class="minimap-legend"><span class="legend-p2">● Você</span><span class="legend-p1">● Rival</span></div>
+    </div>
+
+    <div id="countdown" class="overlay hidden">
+        <div class="overlay-box" style="background:transparent;border:none;box-shadow:none">
+            <h2 id="countNum" style="font-size:5rem;color:#00ccff">3</h2>
+        </div>
+    </div>
+
+    <div id="gameOver" class="overlay hidden">
+        <div class="overlay-box">
+            <h2 id="gameOverTitle">Fim de Corrida</h2>
+            <p id="gameOverMsg"></p>
+            <div class="stats">
+                <p>Tempo: <b id="finalTime">0:00</b></p>
+                <p>Vencedor: <b id="finalWinner">—</b></p>
+                <p id="saveStatus" class="muted"></p>
+            </div>
+            <button id="btnRestart" class="btn btn-primary">Voltar à sala</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary" style="margin-left:0.5rem">Menu</a>
+        </div>
+    </div>
+
+    <script>
+        const USERNAME = "{{ username }}";
+        const IS_GUEST = {{ 'true' if is_guest else 'false' }};
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ranking — Kart Rush</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth">
+    <div class="stars"></div>
+    <div class="auth-box" style="max-width:640px">
+        <h1 class="logo-sm">KART <span>RUSH</span></h1>
+        <h2>🏆 Ranking de Vitórias</h2>
+        <p style="color:#8888aa;margin-bottom:1rem;font-size:0.95rem">
+            Só aparece quem ganhou pelo menos <b style="color:#ffee00">1 corrida</b>.
+        </p>
+        <table class="leaderboard">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Jogador</th>
+                    <th>Vitórias</th>
+                    <th>Corridas</th>
+                    <th>Melhor tempo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr class="{% if u.username == current_user %}me{% endif %}">
+                    <td>{{ loop.index }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.wins }}</td>
+                    <td>{{ u.races_finished }}</td>
+                    <td>
+                        {% if u.best_time_ms and u.best_time_ms > 0 %}
+                            {{ (u.best_time_ms // 1000) // 60 }}:{{ '%02d' % ((u.best_time_ms // 1000) % 60) }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">Nenhuma vitória ainda. Ganhe uma corrida para entrar!</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary full" style="margin-top:1.5rem">← Voltar</a>
+    </div>
+</body>
+</html>
